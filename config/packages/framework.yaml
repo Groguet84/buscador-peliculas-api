@@ -1,0 +1,30 @@
+# see https://symfony.com/doc/current/reference/configuration/framework.html
+framework:
+    secret: '%env(APP_SECRET)%'
+
+    # Note that the session will be started ONLY if you read or write from it.
+    session: true
+
+    #esi: true
+    #fragments: true
+
+    http_client:
+        scoped_clients:
+            # Cliente para TMDB: autowiring con "HttpClientInterface $tmdbClient"
+            tmdb.client:
+                base_uri: 'https://api.themoviedb.org/3/'
+                headers:
+                    Accept: 'application/json'
+                    Authorization: 'Bearer %env(TMDB_API_TOKEN)%'
+                query:
+                    language: 'es-ES'
+                timeout: 5
+
+when@test:
+    framework:
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
+        # En tests nunca se llama a TMDB: las respuestas salen de tests/Fixtures/tmdb
+        http_client:
+            mock_response_factory: App\Tests\Tmdb\MockTmdbTransport
